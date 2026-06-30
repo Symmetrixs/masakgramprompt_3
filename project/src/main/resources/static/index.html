@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MasakGramPrompt — BITP 3123 Group 3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#222636;--border:#2e3347;
+  --accent:#f97316;--accent2:#3b82f6;--text:#e2e8f0;--text-muted:#64748b;--text-dim:#94a3b8;
+  --success:#22c55e;--warning:#f59e0b;--error:#ef4444;--malay:#fb923c;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:-.5px}
+.logo span{color:var(--text-dim);font-weight:400}
+.header-badge{font-size:.7rem;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text-muted);padding:2px 8px;border-radius:20px}
+.nav{display:flex;gap:4px}
+.nav-btn{background:none;border:none;color:var(--text-muted);padding:6px 14px;border-radius:6px;
+  cursor:pointer;font-size:.85rem;font-family:'Inter',sans-serif;transition:all .15s}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--surface2);color:var(--accent)}
+.container{padding:28px 32px;max-width:1200px;margin:auto}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+label{display:block;font-size:.75rem;font-weight:600;color:var(--text-muted);
+  margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+select,input{width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:.875rem;font-family:'Inter',sans-serif;
+  outline:none;transition:border-color .15s}
+select:focus,input:focus{border-color:var(--accent)}
+.form-group{margin-bottom:16px}
+.technique-grid{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 14px;border:1px solid var(--border);border-radius:20px;cursor:pointer;
+  font-size:.8rem;font-family:'Inter',sans-serif;color:var(--text-dim);background:var(--surface2);
+  transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.selected{border-color:var(--accent);background:rgba(249,115,22,.1);color:var(--accent)}
+.btn{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:.875rem;
+  font-weight:600;font-family:'Inter',sans-serif;transition:all .15s}
+.btn-primary{background:var(--accent);color:white}
+.btn-primary:hover{background:#ea6c0a}
+.btn-primary:disabled{background:var(--border);color:var(--text-muted);cursor:not-allowed}
+.btn-secondary{background:var(--surface2);color:var(--text-dim);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent2);color:var(--accent2)}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--error);border:1px solid rgba(239,68,68,.3)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+.transcript-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:14px 16px;font-size:.85rem;line-height:1.8;color:var(--text-dim);
+  max-height:200px;overflow-y:auto;font-family:'JetBrains Mono',monospace}
+.malay{color:var(--text-dim)}
+.lang-legend{display:flex;gap:16px;margin-top:10px;font-size:.75rem;color:var(--text-muted)}
+.lang-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.lang-dot.ms{background:var(--malay)}
+.lang-dot.en{background:var(--accent2)}
+.status-grid{display:flex;flex-direction:column;gap:8px}
+.status-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:.82rem}
+.status-info{display:flex;flex-direction:column;gap:2px}
+.status-label{font-weight:600;color:var(--text)}
+.status-sub{font-size:.75rem;color:var(--text-muted)}
+.badge{padding:3px 10px;border-radius:12px;font-size:.72rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.05em}
+.badge-pending{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-running{background:rgba(59,130,246,.15);color:var(--accent2)}
+.badge-completed{background:rgba(34,197,94,.15);color:var(--success)}
+.badge-completed-empty{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-failed{background:rgba(239,68,68,.15);color:var(--error)}
+.badge-transcribed{background:rgba(34,197,94,.15);color:var(--success)}
+.badge-downloading{background:rgba(59,130,246,.15);color:var(--accent2)}
+.badge-audio_ready{background:rgba(249,115,22,.15);color:var(--accent)}
+.pulse{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+table{width:100%;border-collapse:collapse;font-size:.83rem;table-layout:fixed}
+th{text-align:left;padding:10px 12px;font-size:.7rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--text-muted);border-bottom:1px solid var(--border)}
+td{padding:11px 12px;border-bottom:1px solid rgba(46,51,71,.5);color:var(--text-dim);vertical-align:middle;overflow:hidden}
+tr:hover td{background:rgba(34,38,54,.5)}
+.json-valid{color:var(--success);font-weight:600}
+.json-invalid{color:var(--error);font-weight:600}
+.json-partial{color:var(--warning);font-weight:600}
+.view-link{color:var(--accent2);text-decoration:none;font-size:.78rem;font-weight:600;
+  padding:4px 10px;border:1px solid rgba(59,130,246,.3);border-radius:6px;transition:all .15s}
+.view-link:hover{background:rgba(59,130,246,.1)}
+.empty{text-align:center;padding:32px;color:var(--text-muted);font-size:.85rem}
+#toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:8px;font-size:.83rem;
+  display:none;z-index:999;max-width:380px;border:1px solid var(--border)}
+#toast.info{background:var(--surface);color:var(--text)}
+#toast.success{background:rgba(34,197,94,.15);color:var(--success);border-color:rgba(34,197,94,.3)}
+#toast.error{background:rgba(239,68,68,.15);color:var(--error);border-color:rgba(239,68,68,.3)}
+#toast.warning{background:rgba(245,158,11,.15);color:var(--warning);border-color:rgba(245,158,11,.3)}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat-value{font-size:1.6rem;font-weight:700;color:var(--text);line-height:1}
+.stat-label{font-size:.72rem;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.stat-card.accent .stat-value{color:var(--accent)}
+.stat-card.blue .stat-value{color:var(--accent2)}
+.stat-card.green .stat-value{color:var(--success)}
+.stat-card.yellow .stat-value{color:var(--warning)}
+.stat-card.red .stat-value{color:#ef4444}
+.export-btn{display:inline-block;padding:8px 16px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--accent2);font-size:.78rem;font-weight:600;text-decoration:none;
+  transition:all .15s;font-family:'Inter',sans-serif}
+.export-btn:hover{border-color:var(--accent2);background:rgba(59,130,246,.1)}
+.export-btn.disabled{color:var(--text-muted);cursor:not-allowed;pointer-events:none;opacity:.5}
+.col-file{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.col-url{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);
+  width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.col-trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:.78rem;max-width:0}
+.progress-bar-wrap{height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .5s}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.info-note{font-size:.75rem;color:var(--text-muted);background:var(--surface2);
+  border-left:3px solid var(--accent2);padding:8px 12px;border-radius:0 6px 6px 0;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">MasakGram<span>Prompt</span></div>
+    <div class="header-badge">BITP 3123 · Group 3 · Ahmad Hazwan Ramli</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('reels')">Reels</button>
+    <button class="nav-btn" onclick="showPage('results')">Results</button>
+    <button class="nav-btn" onclick="showPage('hallucination')">Hallucination Check</button>
+    <button class="nav-btn" onclick="showPage('export')">Export</button>
+  </nav>
+</header>
+
+<!-- ═══════════════════════ DASHBOARD ═══════════════════════ -->
+<div id="page-dashboard" class="container">
+
+  <div id="statsBar" class="stat-grid">
+    <div class="stat-card accent"><div class="stat-value" id="statTotal">—</div><div class="stat-label">Experiments</div></div>
+    <div class="stat-card green"><div class="stat-value" id="statCompleted">—</div><div class="stat-label">Completed</div></div>
+    <div class="stat-card blue"><div class="stat-value" id="statJsonValid">—</div><div class="stat-label">JSON Valid</div></div>
+    <div class="stat-card"><div class="stat-value" id="statTranscripts">—</div><div class="stat-label">Transcripts</div></div>
+    <div class="stat-card yellow"><div class="stat-value" id="statReels">—</div><div class="stat-label">Reels</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+
+    <!-- Run Experiment -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Run Experiment</div></div>
+      <div class="info-note">
+        Selecting a model and technique(s) runs them across <strong>all transcripts</strong>
+        in the database automatically. Combinations already run are skipped — re-clicking
+        Run only fills in what's missing. Experiments run asynchronously; the page stays
+        responsive while the LLM processes. Progress auto-refreshes every 5 seconds.
+      </div>
+      <div class="form-group">
+        <label>LLM Model</label>
+        <select id="modelSelect" onchange="loadProgress()"></select>
+      </div>
+      <div class="form-group">
+        <label>Prompt Techniques</label>
+        <div class="technique-grid" id="techniqueGrid"></div>
+      </div>
+      <div style="margin:8px 0 4px;display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="ragToggle" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;" disabled>
+        <label for="ragToggle" style="cursor:pointer;font-size:.82rem;color:var(--text-muted);margin:0;">
+          Enable RAG
+          <span style="color:var(--text-muted);font-size:.74rem;">(Phase 2 — placeholder, not active this phase)</span>
+        </label>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn btn-primary" id="runBtn" onclick="runExperiment()">▶ Run on All Transcripts</button>
+        <button class="btn btn-secondary" onclick="loadProgress()">↻ Refresh</button>
+      </div>
+      <div id="runFeedback" style="margin-top:10px;font-size:.78rem;color:var(--text-muted)"></div>
+    </div>
+
+    <!-- Progress by Technique -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Progress — Selected Model</div>
+        <span id="pollIndicator" style="font-size:.72rem;color:var(--accent2);display:none">⟳ polling...</span>
+      </div>
+      <div id="progressList">
+        <div class="empty">Select a model and technique(s) to see progress.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Table -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Results — Selected Model</div></div>
+    <table>
+      <colgroup>
+        <col style="width:34px"><col style="width:130px"><col style="width:90px">
+        <col style="width:150px"><col style="width:64px"><col style="width:64px">
+        <col style="width:60px"><col style="width:90px"><col style="width:90px">
+      </colgroup>
+      <thead><tr>
+        <th>#</th><th>Transcript</th><th>Technique</th><th>Recipe</th>
+        <th>Calories</th><th>Protein (g)</th><th>JSON</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody id="resultsBody"><tr><td colspan="9" class="empty">No results yet.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ REELS ═══════════════════════ -->
+<div id="page-reels" class="container" style="display:none">
+  <div class="card">    <div class="card-header">
+      <div class="card-title">Instagram Reels — Ahmad Hazwan Ramli</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-secondary btn-sm" onclick="loadReels()">↻ Refresh</button>
+        <button class="btn btn-primary btn-sm" id="batchBtn" onclick="batchTranscribe()">▶ Transcribe Pending</button>
+      </div>
+    </div>
+    <div class="info-note" style="margin-bottom:10px">
+      Transcription runs in the background via yt-dlp + Faster-Whisper.
+      <strong style="color:var(--text-primary)">Concurrency:</strong>
+      <select id="concurrencySelect" style="width:auto;display:inline-block;padding:3px 8px;font-size:12px;margin:0 4px">
+        <option value="1">1 at a time (safest)</option>
+        <option value="2" selected>2 at a time (recommended)</option>
+        <option value="3">3 at a time</option>
+      </select>
+      — "Transcribe Pending" starts that many at once. Call again for the next batch.
+    </div>
+    <div id="batchProgress" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--surface2);border-radius:8px;font-size:13px">
+      <span id="batchProgressText"></span>
+      <div class="progress-bar-wrap" style="margin-top:6px">
+        <div class="progress-bar" id="batchProgressBar" style="width:0%"></div>
+      </div>
+    </div>
+    <table>
+      <colgroup>
+        <col style="width:38px"><col style="width:110px"><col><col style="width:150px">
+        <col style="width:52px"><col style="width:70px"><col style="width:100px">
+      </colgroup>
+      <thead><tr>
+        <th>#</th><th>Reel ID</th><th>URL</th><th>Identified By</th>
+        <th>Audio</th><th>Transcript</th><th></th>
+      </tr></thead>
+      <tbody id="reelsBody"><tr><td colspan="7" class="empty">Loading reels...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ RESULTS ═══════════════════════ -->
+<div id="page-results" class="container" style="display:none">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">All Experiment Results</div>
+      <button class="btn btn-secondary btn-sm" onclick="loadAllResults()">↻ Refresh</button>
+    </div>
+    <table>
+      <colgroup>
+        <col style="width:34px"><col style="width:130px"><col style="width:95px">
+        <col style="width:78px"><col style="width:150px"><col style="width:60px">
+        <col style="width:56px"><col style="width:42px"><col style="width:76px"><col style="width:118px">
+      </colgroup>
+      <thead><tr>
+        <th>#</th><th>Transcript File</th><th>Model</th><th>Technique</th>
+        <th>Recipe</th><th>Calories</th><th>Protein (g)</th><th>JSON</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody id="allResultsBody"><tr><td colspan="10" class="empty">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ EXPORT ═══════════════════════ -->
+<div id="page-hallucination" class="container" style="display:none">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Hallucination Check</div>
+      <div style="font-size:.75rem;color:var(--text-muted)">
+        Compares every extracted ingredient against ground truth. Run this after
+        ground truth annotation is uploaded — experiments can be run independently
+        beforehand, since is_hallucinated defaults to false until this check runs.
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px">
+      <button class="btn btn-primary" onclick="runHallucinationCheck()" id="runHallucinationBtn">
+        ▶ Run Hallucination Check
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="loadHallucinationStats()">↻ Refresh Stats</button>
+      <span id="hallucinationRunStatus" style="font-size:.78rem;color:var(--text-muted)"></span>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-value" id="hcTotal">—</div><div class="stat-label">Ingredients Checked</div></div>
+      <div class="stat-card red"><div class="stat-value" id="hcHallucinated">—</div><div class="stat-label">Hallucinated</div></div>
+      <div class="stat-card green"><div class="stat-value" id="hcNotHallucinated">—</div><div class="stat-label">Not Hallucinated</div></div>
+      <div class="stat-card yellow"><div class="stat-value" id="hcRate">—</div><div class="stat-label">Hallucination Rate</div></div>
+      <div class="stat-card"><div class="stat-value" id="hcNoGt">—</div><div class="stat-label">Transcripts w/o Ground Truth</div></div>
+    </div>
+
+    <div class="card-header"><div class="card-title" style="font-size:.85rem">Breakdown — Model × Technique</div></div>
+    <table>
+      <colgroup>
+        <col style="width:200px"><col style="width:150px">
+        <col style="width:100px"><col style="width:100px"><col style="width:120px">
+      </colgroup>
+      <thead><tr>
+        <th>Model</th><th>Technique</th><th>Total</th><th>Hallucinated</th><th>Rate</th>
+      </tr></thead>
+      <tbody id="hallucinationGridBody"><tr><td colspan="5" class="empty">Run the check or refresh stats to see data.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="page-export" class="container" style="display:none">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Data Export</div>
+      <div style="font-size:.75rem;color:var(--text-muted)">Download CSV files for metric evaluation</div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--success);margin-bottom:8px">
+        ✓ Available Now (no ground truth needed)
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="export-btn" href="/api/export/layer3a" download>Layer 3A — JSON Validity</a>
+        <a class="export-btn" href="/api/export/layer3b" download>Layer 3B — Hallucination</a>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:8px">
+        ⏳ Requires Ground Truth Annotation
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" id="groundTruthExports">
+        <a class="export-btn disabled" href="/api/export/layer1a" download>Layer 1A — Exact Match</a>
+        <a class="export-btn disabled" href="/api/export/layer1b" download>Layer 1B — Text Similarity</a>
+        <a class="export-btn disabled" href="/api/export/layer2a" download>Layer 2A — Numeric Quantity</a>
+        <a class="export-btn disabled" href="/api/export/layer2b" download>Layer 2B — Numeric Nutrition</a>
+        <a class="export-btn disabled" href="/api/export/layer2c" download>Layer 2C — Nutrition Totals</a>
+        <a class="export-btn disabled" href="/api/export/layer3c" download>Layer 3C — Ingredient Detection</a>
+        <a class="export-btn disabled" href="/api/export/layer4" download>Layer 4 — Human Evaluation</a>
+        <a class="export-btn disabled" href="/api/export/layer5" download>Layer 5 — Condition Scores</a>
+      </div>
+      <div id="groundTruthNote" style="margin-top:10px;font-size:.75rem;color:var(--text-muted)">
+        Ground truth exports will unlock automatically when annotation data is present in the database.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let selectedTechniques = [];
+let pollInterval       = null;
+let reelPollIntervals  = {};
+
+// ── Malay word list for transcript highlighting ───────────────────────────────
+const malayWords = new Set(['minyak','bawang','putih','merah','garam','gula','air','api','kuali',
+  'periuk','rebus','goreng','tumis','masak','potong','hiris','blend','gaul','kacau','tambah',
+  'letak','sudu','cawan','besar','kecil','sikit','banyak','sekejap','lama','panas','sejuk',
+  'pekat','lembut','garing','sedap','manis','masin','pedas','masam','lemak','ayam','daging',
+  'ikan','udang','telur','sayur','nasi','mee','roti','kentang','tomato','carrot','celery',
+  'mushroom','bayam','broccoli','kobis','cili','halia','serai','lengkuas','kunyit','ketumbar',
+  'jintan','lada','paprika','rosemary','thyme','butter','keju','susu','santan','krim','tepung',
+  'madu','kicap','sos','cuka','limau','lemon','nipis','purut','daun','biji','ulas','tangkai',
+  'ikat','sejuk','panas','buka','tutup','angkat','tapis','perah','lenyek','tumbuk','wajib',
+  'senang','mudah','cepat','laju','lambat','siap','habis','mula','dengan','dalam','untuk',
+  'dari','ke','di','yang','ni','tu','korang','kita','aku','dia','saya','awak','boleh','nak',
+  'tak','dah','je','pun','lah','kan','ok','eh','ha','nah','macam']);
+
+function highlightTranscript(text) {
+  if (!text) return '';
+  return text.split(/(\s+)/).map(word => {
+    const clean = word.toLowerCase().replace(/[.,!?;:]/g,'');
+    return malayWords.has(clean) ? `<span class="malay">${word}</span>` : word;
+  }).join('');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const [models, techniques] = await Promise.all([
+      fetch(`${API}/models`).then(r=>r.json()),
+      fetch(`${API}/techniques`).then(r=>r.json()),
+    ]);
+
+    document.getElementById('modelSelect').innerHTML =
+      models.map(m=>`<option value="${m.modelId}">${m.modelName}</option>`).join('');
+
+    document.getElementById('techniqueGrid').innerHTML =
+      techniques.map(t=>`<div class="chip" onclick="toggleTechnique(${t.techniqueId},this)">${t.techniqueName}</div>`).join('');
+
+    await loadStats();
+    await loadProgress();
+    checkGroundTruth();
+  } catch(e) {
+    showToast('Failed to initialise: ' + e.message, 'error');
+  }
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const res = await fetch(`${API}/stats`).then(r=>r.json());
+    document.getElementById('statTotal').textContent       = res.total       ?? '—';
+    document.getElementById('statCompleted').textContent   = res.completed   ?? '—';
+    document.getElementById('statJsonValid').textContent   = res.jsonValid   ?? '—';
+    document.getElementById('statTranscripts').textContent = res.transcripts ?? '—';
+    document.getElementById('statReels').textContent       = res.reels       ?? '—';
+  } catch(e) {}
+}
+
+// ── Technique chips ───────────────────────────────────────────────────────────
+function toggleTechnique(id, el) {
+  if (selectedTechniques.includes(id)) {
+    selectedTechniques = selectedTechniques.filter(t=>t!==id);
+    el.classList.remove('selected');
+  } else {
+    selectedTechniques.push(id);
+    el.classList.add('selected');
+  }
+  loadProgress();
+}
+
+// ── Run Experiment ────────────────────────────────────────────────────────────
+async function runExperiment() {
+  const modelId  = parseInt(document.getElementById('modelSelect').value);
+  const feedback = document.getElementById('runFeedback');
+
+  if (!modelId)                         { showToast('Select a model','error'); return; }
+  if (selectedTechniques.length === 0)  { showToast('Select at least one technique','error'); return; }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled    = true;
+  btn.textContent = '⏳ Queueing...';
+  feedback.textContent = '';
+
+  try {
+    const res  = await fetch(`${API}/experiments/run`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({modelId, techniqueIds: selectedTechniques, ragEnabled: false})
+    });
+    const data = await res.json();
+
+    if (res.status === 202) {
+      showToast(data.message, data.queued > 0 ? 'success' : 'warning');
+      feedback.textContent = data.message;
+      if (data.queued > 0) startPolling(modelId);
+    } else {
+      showToast('Error: ' + (data.message||'Unknown error'), 'error');
+    }
+  } catch(e) {
+    showToast('Failed to queue experiments: ' + e.message, 'error');
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = '▶ Run on All Transcripts';
+  }
+}
+
+// ── Polling ───────────────────────────────────────────────────────────────────
+function startPolling(modelId) {
+  if (pollInterval) clearInterval(pollInterval);
+  document.getElementById('pollIndicator').style.display = 'inline';
+  pollInterval = setInterval(async () => {
+    await loadProgress();
+    await loadStats();
+    // Stop polling when nothing is still pending/running for this model+techniques
+    try {
+      const params = new URLSearchParams();
+      params.set('modelId', modelId);
+      selectedTechniques.forEach(id => params.append('techniqueIds', id));
+      const progress = await fetch(`${API}/experiments/progress?${params}`).then(r=>r.json());
+      const anyActive = progress.some(p => p.running > 0 || p.pending > 0);
+      if (!anyActive) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+        document.getElementById('pollIndicator').style.display = 'none';
+      }
+    } catch(e) {}
+  }, 5000);
+}
+
+// ── Progress for selected model + technique(s) across all transcripts ────────
+async function loadProgress() {
+  const modelId = parseInt(document.getElementById('modelSelect').value);
+  const list    = document.getElementById('progressList');
+  if (!modelId || selectedTechniques.length === 0) {
+    list.innerHTML = '<div class="empty">Select a model and technique(s) to see progress.</div>';
+    await loadResultsForModel();
+    return;
+  }
+
+  try {
+    const params = new URLSearchParams();
+    params.set('modelId', modelId);
+    selectedTechniques.forEach(id => params.append('techniqueIds', id));
+    const progress = await fetch(`${API}/experiments/progress?${params}`).then(r=>r.json());
+
+    list.innerHTML = progress.map(p => {
+      const pct = p.totalTranscripts > 0 ? Math.round((p.completed / p.totalTranscripts) * 100) : 0;
+      return `
+        <div class="status-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="status-label">${p.techniqueName || 'Technique #' + p.techniqueId}</div>
+            <span style="font-size:.78rem;color:var(--text-muted)">
+              ${p.completed} / ${p.totalTranscripts} transcripts
+              ${p.running > 0 ? `<span class="badge badge-running pulse" style="margin-left:6px;">⟳ ${p.running} running</span>` : ''}
+              ${p.pending > 0 ? `<span class="badge badge-pending" style="margin-left:6px;">${p.pending} pending</span>` : ''}
+              ${p.failed > 0 ? `<span class="badge badge-failed" style="margin-left:6px;">${p.failed} failed</span>` : ''}
+            </span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" style="width:${pct}%"></div>
+          </div>
+          <div style="font-size:.72rem;color:var(--text-muted)">
+            ${p.jsonValid} / ${p.experimentsRun} valid JSON so far
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="empty">Failed to load progress.</div>';
+  }
+
+  await loadResultsForModel();
+}
+
+// ── Results across all transcripts for the selected model ────────────────────
+async function loadResultsForModel() {
+  const modelId = document.getElementById('modelSelect').value;
+  const tbody   = document.getElementById('resultsBody');
+  if (!modelId) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">Select a model to see results.</td></tr>';
+    return;
+  }
+
+  const results = await fetch(`${API}/results/model/${modelId}`).then(r=>r.json()).catch(()=>[]);
+
+  if (results.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">No results for this model yet.</td></tr>';
+  } else {
+    tbody.innerHTML = results.map(r => {
+      const calStr  = r.totalCalories != null ? Number(r.totalCalories).toFixed(1) : '—';
+      const proStr  = r.totalProteinG != null ? Number(r.totalProteinG).toFixed(1) : '—';
+      const jsonCls = r.status!=='completed' ? '' : (r.jsonValid ? 'json-valid' : 'json-partial');
+      const jsonLbl = r.status==='running' ? '⟳' : (r.status==='pending' ? '—' :
+                      (r.status!=='completed' ? '✗ Invalid' : (r.jsonValid ? '✓ Valid' : '⚠ Partial')));
+      // Status badge stays 'completed' in the database (the pipeline DID run
+      // successfully) - this only changes how it's DISPLAYED when the model
+      // returned an empty/unusable result, so it's not confused with a real
+      // successful extraction at a glance.
+      const isEmptyCompleted = r.status==='completed' && !r.jsonValid;
+      const statusClass = isEmptyCompleted ? 'completed-empty' : r.status;
+      const statusLabel = isEmptyCompleted ? 'no data' : r.status;
+      return `<tr>
+        <td>${r.experimentId}</td>
+        <td class="col-file" title="${escHtml(r.transcriptFile||'')}">${r.transcriptFile||'-'}</td>
+        <td class="col-trunc" title="${escHtml(r.techniqueName||'')}">${r.techniqueName||'-'}</td>
+        <td class="col-trunc" title="${escHtml(r.recipeName||'')}">${r.recipeName||'—'}</td>
+        <td>${calStr}</td>
+        <td>${proStr}</td>
+        <td class="${r.status==='running'?'':jsonCls}">${r.status==='running'?'⟳':jsonLbl}</td>
+        <td><span class="badge badge-${statusClass}">${statusLabel}</span></td>
+        <td style="white-space:nowrap;">
+          <a class="view-link" href="/fact-sheet.html?experimentId=${r.experimentId}" style="margin-right:4px;">View</a>
+          <button class="btn btn-secondary" style="padding:2px 8px;font-size:.72rem;" onclick="rerunFromIndex(${r.experimentId})">↺</button>
+          <button class="btn btn-danger" style="padding:2px 8px;font-size:.72rem;" onclick="deleteExperiment(${r.experimentId})">✕</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── Reels tab ─────────────────────────────────────────────────────────────────
+let batchPollInterval = null;
+
+async function loadReels() {
+  const tbody = document.getElementById('reelsBody');
+  tbody.innerHTML = '<tr><td colspan="7" class="empty">Loading...</td></tr>';
+  try {
+    const reels = await fetch(`${API}/reels`).then(r=>r.json());
+    if (reels.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No reels found in database.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = reels.map(r => {
+      const audioLbl = r.audioStatus === 'downloaded' ? '✓' : '—';
+      const transCls = r.transcriptStatus === 'transcribed' ? 'json-valid' : '';
+      const audioCls = r.audioStatus === 'downloaded' ? 'json-valid' : '';
+      const done     = r.transcriptStatus === 'transcribed';
+      const btnHtml  = done
+        ? `<span style="color:var(--success);font-size:.78rem;margin-right:6px;">✓ Done</span>
+           <button class="btn btn-secondary btn-sm" id="tbtn-${r.reelId}"
+             onclick="triggerTranscription(${r.reelId},'${escHtml(r.reelUrl)}')"
+             title="Re-transcribe this reel">↺</button>`
+        : `<button class="btn btn-secondary btn-sm" id="tbtn-${r.reelId}"
+             onclick="triggerTranscription(${r.reelId},'${escHtml(r.reelUrl)}')">
+             Transcribe
+           </button>`;
+      return `<tr id="reel-row-${r.reelId}" data-reel-url="${escHtml(r.reelUrl)}">
+        <td>${r.reelId}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.reelIdInstagram||'-'}</td>
+        <td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="${escHtml(r.reelUrl)}" target="_blank" style="color:var(--accent2);font-size:.75rem">${escHtml(r.reelUrl)}</a></td>
+        <td style="font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.identifiedByName||'-')}</td>
+        <td class="${audioCls}">${audioLbl}</td>
+        <td id="tcell-${r.reelId}" class="${transCls}">${done?'✓':'—'}</td>
+        <td>${btnHtml}</td>
+      </tr>`;
+    }).join('');
+    updateBatchProgress(reels);
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">Failed to load reels: ${e.message}</td></tr>`;
+  }
+}
+
+function updateBatchProgress(reels) {
+  const total      = reels.length;
+  const done       = reels.filter(r => r.transcriptStatus === 'transcribed').length;
+  const pct        = total > 0 ? Math.round(done/total*100) : 0;
+  const bar        = document.getElementById('batchProgressBar');
+  const text       = document.getElementById('batchProgressText');
+  const wrap       = document.getElementById('batchProgress');
+  if (bar)  bar.style.width = pct + '%';
+  if (text) text.textContent = `${done} / ${total} reels transcribed (${pct}%)`;
+  if (wrap) wrap.style.display = total > 0 ? 'block' : 'none';
+}
+
+async function batchTranscribe() {
+  const btn         = document.getElementById('batchBtn');
+  const concurrency = parseInt(document.getElementById('concurrencySelect').value) || 2;
+
+  btn.disabled    = true;
+  btn.textContent = '⟳ Starting...';
+
+  try {
+    const res  = await fetch(`${API}/reels/batch/transcribe`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ concurrency })
+    });
+    const data = await res.json();
+
+    if (data.queuedCount > 0) {
+      showToast(`${data.queuedCount} reel(s) started (concurrency=${concurrency}). ${data.skippedCount} skipped.`, 'success');
+      // Update buttons for queued reels
+      (data.queued||[]).forEach(id => {
+        const b = document.getElementById(`tbtn-${id}`);
+        if (b) { b.disabled = true; b.textContent = '⟳ Running...'; }
+      });
+      startBatchPoll();
+    } else {
+      showToast(data.message || 'Nothing to transcribe.', 'warning');
+    }
+  } catch(e) {
+    showToast('Batch error: ' + e.message, 'error');
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = '▶ Transcribe Pending';
+  }
+}
+
+function startBatchPoll() {
+  if (batchPollInterval) clearInterval(batchPollInterval);
+  batchPollInterval = setInterval(async () => {
+    try {
+      const statuses = await fetch(`${API}/reels/batch/status`).then(r=>r.json());
+      let anyRunning = false;
+
+      Object.entries(statuses).forEach(([reelId, s]) => {
+        const id   = parseInt(reelId);
+        const btn  = document.getElementById(`tbtn-${id}`);
+        const cell = document.getElementById(`tcell-${id}`);
+
+        if (s.hasTranscript) {
+          // Done — update cell and replace button
+          if (cell) { cell.className = 'json-valid'; cell.textContent = '✓'; }
+          if (btn)  btn.outerHTML = `<span style="color:var(--success);font-size:.78rem;margin-right:6px;">✓ Done</span><button class="btn btn-secondary btn-sm" onclick="retranscribe(${reelId})" title="Re-transcribe">↺</button>`;
+        } else if (s.inProgress) {
+          anyRunning = true;
+          if (btn) {
+            btn.disabled    = true;
+            btn.textContent = s.hasAudio ? '⟳ Transcribing...' : '⟳ Downloading...';
+          }
+        }
+      });
+
+      // Update progress bar
+      const reelList = Object.values(statuses);
+      updateBatchProgress(reelList.map(s => ({ transcriptStatus: s.hasTranscript ? 'transcribed' : 'pending' })));
+      await loadStats();
+
+      if (!anyRunning) {
+        clearInterval(batchPollInterval);
+        batchPollInterval = null;
+        showToast('All active transcriptions finished!', 'success');
+      }
+    } catch(e) {}
+  }, 5000);
+}
+
+async function triggerTranscription(reelId, reelUrl) {
+  const btn = document.getElementById(`tbtn-${reelId}`);
+  if (btn) { btn.disabled = true; btn.textContent = '⟳ Starting...'; }
+  try {
+    const res  = await fetch(`${API}/reels/${reelId}/transcribe`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({reelUrl})
+    });
+    const data = await res.json();
+    if (res.status === 202) {
+      showToast(`Reel ${reelId} transcription started`, 'success');
+      if (btn) btn.textContent = '⟳ Running...';
+      startBatchPoll();
+    } else if (res.status === 409) {
+      showToast(data.message || 'Already done or in progress.', 'warning');
+      if (btn) { btn.disabled = false; btn.textContent = 'Transcribe'; }
+    } else {
+      showToast('Failed: ' + (data.message||'Unknown'), 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Transcribe'; }
+    }
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Transcribe'; }
+  }
+}
+
+function pollReelStatus(reelId) { startBatchPoll(); }
+
+// ── All results page ──────────────────────────────────────────────────────────
+async function loadAllResults() {
+  try {
+    const res   = await fetch(`${API}/results/all`).then(r=>r.json());
+    const tbody = document.getElementById('allResultsBody');
+    if (res.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" class="empty">No results yet.</td></tr>';
+    } else {
+      tbody.innerHTML = res.map(r => {
+        const calStr  = r.totalCalories != null ? Number(r.totalCalories).toFixed(1) : '—';
+        const proStr  = r.totalProteinG != null ? Number(r.totalProteinG).toFixed(1) : '—';
+        const jsonCls = r.status!=='completed' ? '' : (r.jsonValid ? 'json-valid' : 'json-partial');
+        const jsonLbl = r.status==='running' ? '⟳' : (r.status==='pending' ? '—' :
+                        (r.status!=='completed' ? '✗' : (r.jsonValid ? '✓' : '⚠')));
+        const isEmptyCompleted = r.status==='completed' && !r.jsonValid;
+        const statusClass = isEmptyCompleted ? 'completed-empty' : r.status;
+        const statusLabel = isEmptyCompleted ? 'no data' : r.status;
+        return `<tr>
+          <td>${r.experimentId}</td>
+          <td class="col-file" title="${escHtml(r.transcriptFile||'')}">${r.transcriptFile||'-'}</td>
+          <td class="col-trunc" title="${escHtml(r.modelName||'')}">${r.modelName||'-'}</td>
+          <td class="col-trunc" title="${escHtml(r.techniqueName||'')}">${r.techniqueName||'-'}</td>
+          <td class="col-trunc" title="${escHtml(r.recipeName||'')}">${r.recipeName||'—'}</td>
+          <td>${calStr}</td>
+          <td>${proStr}</td>
+          <td class="${r.status==='running'?'':jsonCls}">${r.status==='running'?'⟳':jsonLbl}</td>
+          <td><span class="badge badge-${statusClass}">${statusLabel}</span></td>
+          <td style="white-space:nowrap;">
+            <a class="view-link" href="/fact-sheet.html?experimentId=${r.experimentId}" style="margin-right:4px;">View</a>
+            <button class="btn btn-secondary" style="padding:2px 8px;font-size:.72rem;" onclick="rerunFromIndex(${r.experimentId})">↺</button>
+            <button class="btn btn-danger" style="padding:2px 8px;font-size:.72rem;" onclick="deleteExperiment(${r.experimentId})">✕</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+  } catch(e) {
+    document.getElementById('allResultsBody').innerHTML =
+      '<tr><td colspan="10" class="empty">Failed to load results.</td></tr>';
+  }
+}
+
+// ── Ground truth export unlock ────────────────────────────────────────────────
+async function checkGroundTruth() {
+  try {
+    const stats = await fetch(`${API}/stats`).then(r=>r.json());
+    // Check if any ground truth data exists via a lightweight proxy
+    const gt = await fetch(`${API}/export/layer1a`, {method:'HEAD'}).catch(()=>null);
+    // Simple heuristic: if we have completed experiments, enable GT exports
+    // They'll error gracefully if GT tables are empty — that's acceptable
+    if ((stats.completed||0) > 0) {
+      document.querySelectorAll('#groundTruthExports .export-btn').forEach(el => {
+        el.classList.remove('disabled');
+      });
+      document.getElementById('groundTruthNote').textContent =
+        'Note: Layers 1–4 require ground_truth_ingredient data. Exports will return empty if annotation is not yet complete.';
+    }
+  } catch(e) {}
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showPage(page) {
+  ['dashboard','reels','results','hallucination','export'].forEach(p => {
+    document.getElementById(`page-${p}`).style.display = p===page ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i) => {
+    const pages = ['dashboard','reels','results','hallucination','export'];
+    b.classList.toggle('active', pages[i]===page);
+  });
+  if (page==='reels')         loadReels();
+  if (page==='results')       loadAllResults();
+  if (page==='hallucination') loadHallucinationStats();
+  if (page==='export')        checkGroundTruth();
+}
+
+// ── Hallucination Check tab ──────────────────────────────────────────────────
+async function runHallucinationCheck() {
+  const btn    = document.getElementById('runHallucinationBtn');
+  const status = document.getElementById('hallucinationRunStatus');
+  btn.disabled = true;
+  btn.textContent = '⟳ Running...';
+  status.textContent = 'Comparing every extracted ingredient against ground truth...';
+  try {
+    const res  = await fetch(`${API}/hallucination/run`, { method: 'POST' });
+    const data = await res.json();
+    status.textContent =
+      `Checked ${data.checked} ingredient(s) — ${data.hallucinated} hallucinated, ` +
+      `${data.notHallucinated} matched ground truth, ${data.skippedNoGroundTruth} skipped (no ground truth yet).`;
+    showToast('Hallucination check complete', 'success');
+    await loadHallucinationStats();
+  } catch (e) {
+    status.textContent = 'Failed to run check: ' + e.message;
+    showToast('Hallucination check failed', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '▶ Run Hallucination Check';
+  }
+}
+
+async function loadHallucinationStats() {
+  try {
+    const res  = await fetch(`${API}/hallucination/stats`);
+    const data = await res.json();
+
+    document.getElementById('hcTotal').textContent          = data.totalIngredients ?? '—';
+    document.getElementById('hcHallucinated').textContent   = data.totalHallucinated ?? '—';
+    document.getElementById('hcNotHallucinated').textContent =
+      (data.totalIngredients ?? 0) - (data.totalHallucinated ?? 0);
+    const rate = data.totalIngredients > 0
+      ? ((data.totalHallucinated / data.totalIngredients) * 100).toFixed(2) + '%'
+      : '—';
+    document.getElementById('hcRate').textContent = rate;
+    document.getElementById('hcNoGt').textContent  = data.transcriptsWithoutGroundTruth ?? '—';
+
+    const tbody = document.getElementById('hallucinationGridBody');
+    if (!data.byCondition || data.byCondition.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No data yet — run experiments and the hallucination check first.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.byCondition.map(row => `
+      <tr>
+        <td>${escHtml(row.modelName)}</td>
+        <td>${escHtml(row.techniqueName)}</td>
+        <td>${row.total}</td>
+        <td>${row.hallucinated}</td>
+        <td>${row.ratePct}%</td>
+      </tr>`).join('');
+  } catch (e) {
+    document.getElementById('hallucinationGridBody').innerHTML =
+      '<tr><td colspan="5" class="empty">Failed to load stats.</td></tr>';
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = '';
+  t.classList.add(type);
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 5000);
+}
+
+// ── Utility ───────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+init();
+
+  async function rerunFromIndex(experimentId) {
+    try {
+      const res = await fetch(`${API}/experiments/${experimentId}/rerun`, { method: 'POST' }).then(r => r.json());
+      if (res.status === 'requeued') {
+        showToast('Experiment #' + experimentId + ' requeued. Refreshing in 5s...', 'success');
+        setTimeout(() => loadProgress(), 5000);
+        setTimeout(() => loadAllResults(), 5000);
+      } else {
+        showToast('Rerun failed: ' + (res.message || 'unknown error'), 'error');
+      }
+    } catch(e) {
+      showToast('Rerun failed: ' + e.message, 'error');
+    }
+  }
+
+  async function retranscribe(reelId) {
+    const row = document.getElementById('reel-row-' + reelId);
+    const reelUrl = row ? row.getAttribute('data-reel-url') : '';
+    if (!reelUrl) { showToast('Could not find reel URL — reload the page and try again.', 'error'); return; }
+    triggerTranscription(reelId, reelUrl);
+  }
+
+  async function deleteExperiment(experimentId) {
+    if (!confirm('Delete experiment #' + experimentId + '? This removes all results and cannot be undone.')) return;
+    try {
+      const res = await fetch(`${API}/experiments/${experimentId}`, { method: 'DELETE' }).then(r => r.json());
+      if (res.status === 'deleted') {
+        showToast('Experiment #' + experimentId + ' deleted.', 'success');
+        loadProgress();
+      } else {
+        showToast('Delete failed: ' + (res.message || 'unknown error'), 'error');
+      }
+    } catch(e) {
+      showToast('Delete failed: ' + e.message, 'error');
+    }
+  }
+
+</script>
+</body>
+</html>

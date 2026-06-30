@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutritional Fact Sheet — MasakGramPrompt</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #222636;
+            --border: #2e3347;
+            --accent: #f97316;
+            --accent2: #3b82f6;
+            --text: #e2e8f0;
+            --text-muted: #64748b;
+            --text-dim: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .back-btn:hover { color: var(--text); border-color: var(--text-muted); }
+
+        .logo { font-size: 1rem; font-weight: 700; color: var(--accent); }
+        .page-title { font-size: 0.85rem; color: var(--text-muted); }
+
+        .container { padding: 28px 32px; max-width: 1100px; margin: auto; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .meta-item {}
+        .meta-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+        .meta-value { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+        .nutrition-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .nutrition-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .nutrition-value { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+        .nutrition-unit  { font-size: 0.7rem; color: var(--text-muted); margin-left: 2px; }
+        .nutrition-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(46,51,71,0.5);
+            color: var(--text-dim);
+        }
+        tr:hover td { background: rgba(34,38,54,0.5); }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .badge-ms { background: rgba(249,115,22,0.15); color: #fb923c; }
+        .badge-en { background: rgba(59,130,246,0.15); color: var(--accent2); }
+        .badge-ot { background: rgba(100,116,139,0.15); color: var(--text-muted); }
+
+        .hallucination { color: var(--error); font-weight: 600; }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.83rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+        }
+        .btn-secondary { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+        .raw-json {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .loading { text-align: center; padding: 60px; color: var(--text-muted); }
+        .error-msg { text-align: center; padding: 60px; color: var(--error); }
+
+        .json-valid   { color: var(--success); font-weight: 600; }
+        .json-invalid { color: var(--error); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a class="back-btn" href="/">← Back</a>
+    <div class="logo">MasakGramPrompt</div>
+    <div class="page-title">Nutritional Fact Sheet</div>
+</header>
+
+<div class="container" id="content">
+    <div class="loading">Loading experiment data...</div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080/api';
+
+    let _expData = null; // stores loaded experiment for rerun
+
+    async function load() {
+        const params       = new URLSearchParams(window.location.search);
+        const experimentId = params.get('experimentId');
+
+        if (!experimentId) {
+            document.getElementById('content').innerHTML =
+                '<div class="error-msg">No experiment ID provided.</div>';
+            return;
+        }
+
+        try {
+            const data = await fetch(`${API}/fact-sheet/${experimentId}`).then(r => r.json());
+            _expData = data;
+            render(data);
+        } catch(e) {
+            document.getElementById('content').innerHTML =
+                `<div class="error-msg">Failed to load experiment ${experimentId}.<br>${e.message}</div>`;
+        }
+    }
+
+    function render(d) {
+        const exp  = d.experiment;
+        const nr   = d.nutritionResult;
+        const ings = d.ingredients || [];
+
+        document.getElementById('content').innerHTML = `
+
+            <!-- Experiment Meta -->
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <div class="card-title" style="margin:0;">Experiment Details</div>
+                    <button id="rerunBtn" class="btn btn-secondary" onclick="rerunExperiment()" style="font-size:.78rem;">&#8635; Rerun Experiment</button>
+                </div>
+                <div id="rerunMsg" style="display:none;font-size:.78rem;padding:6px 10px;border-radius:6px;margin-bottom:10px;"></div>
+                <div class="meta-grid">
+                    <div class="meta-item">
+                        <div class="meta-label">Experiment ID</div>
+                        <div class="meta-value">#${exp.experimentId}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Model</div>
+                        <div class="meta-value">${exp.modelName}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Technique</div>
+                        <div class="meta-value">${exp.techniqueName}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Status</div>
+                        <div class="meta-value">${exp.status}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Transcript</div>
+                        <div class="meta-value">${exp.transcriptFile || '-'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Recipe</div>
+                        <div class="meta-value">${nr ? nr.recipeName || '—' : '—'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Servings</div>
+                        <div class="meta-value">${nr ? nr.servingsEstimated || '—' : '—'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">JSON Valid</div>
+                        <div class="meta-value ${nr?.jsonValid ? 'json-valid' : 'json-invalid'}">${nr?.jsonValid ? '✓ Valid' : '✗ Invalid'}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nutrition Totals -->
+            ${nr ? `
+            <div class="card">
+                <div class="card-title">Recipe Nutrition Totals</div>
+                <div class="nutrition-grid">
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalCalories||0).toFixed(1)}</span><span class="nutrition-unit">kcal</span></div>
+                        <div class="nutrition-label">Calories</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalProteinG||0).toFixed(1)}</span><span class="nutrition-unit">g</span></div>
+                        <div class="nutrition-label">Protein</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalFatG||0).toFixed(1)}</span><span class="nutrition-unit">g</span></div>
+                        <div class="nutrition-label">Total Fat</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalCarbohydrateG||0).toFixed(1)}</span><span class="nutrition-unit">g</span></div>
+                        <div class="nutrition-label">Carbohydrates</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalSodiumMg||0).toFixed(1)}</span><span class="nutrition-unit">mg</span></div>
+                        <div class="nutrition-label">Sodium</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalFiberG||0).toFixed(1)}</span><span class="nutrition-unit">g</span></div>
+                        <div class="nutrition-label">Dietary Fiber</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalSugarsG||0).toFixed(1)}</span><span class="nutrition-unit">g</span></div>
+                        <div class="nutrition-label">Total Sugars</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div><span class="nutrition-value">${(nr.totalCholesterolMg||0).toFixed(1)}</span><span class="nutrition-unit">mg</span></div>
+                        <div class="nutrition-label">Cholesterol</div>
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+
+            <!-- Ingredients -->
+            <div class="card">
+                <div class="card-title">Extracted Ingredients (${ings.length})</div>
+                ${ings.length === 0 ? '<div style="text-align:center;padding:20px;color:var(--text-muted);">No ingredients extracted.</div>' : `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name (Original)</th>
+                            <th>Name (EN)</th>
+                            <th>Qty</th>
+                            <th>Unit (Original)</th>
+                            <th>Unit (EN)</th>
+                            <th>Weight (g)</th>
+                            <th>Calories</th>
+                            <th>Protein (g)</th>
+                            <th>Fat (g)</th>
+                            <th>Carbs (g)</th>
+                            <th>Hallucinated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ings.map(ing => `
+                        <tr>
+                            <td>${ing.nameOriginal || '-'}</td>
+                            <td>${ing.nameEn || '-'}</td>
+                            <td>${ing.quantityValue || '-'}</td>
+                            <td>${ing.unitOriginal || '-'}</td>
+                            <td>${ing.unitEn || '-'}</td>
+                            <td>${(ing.estimatedWeightG||0).toFixed(1)}</td>
+                            <td>${(ing.calories||0).toFixed(1)}</td>
+                            <td>${(ing.proteinG||0).toFixed(1)}</td>
+                            <td>${(ing.totalFatG||0).toFixed(1)}</td>
+                            <td>${(ing.totalCarbohydrateG||0).toFixed(1)}</td>
+                            <td class="${ing.isHallucinated ? 'hallucination' : ''}">${ing.isHallucinated ? '⚠ Yes' : 'No'}</td>
+                        </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                `}
+            </div>
+
+            <!-- Raw JSON -->
+            ${nr ? `
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <div class="card-title" style="margin:0;">Raw LLM Response</div>
+                    <button class="btn btn-secondary" onclick="copyRaw()">Copy JSON</button>
+                </div>
+                <div class="raw-json" id="rawJson">${escapeHtml(nr.rawJsonOutput || 'No raw output saved.')}</div>
+            </div>
+            ` : ''}
+        `;
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function copyRaw() {
+        const text = document.getElementById('rawJson')?.textContent;
+        if (text) navigator.clipboard.writeText(text).then(() => alert('Copied!'));
+    }
+
+    load();
+
+    async function rerunExperiment() {
+        if (!_expData) return;
+        const exp = _expData.experiment;
+        const btn = document.getElementById('rerunBtn');
+        const msg = document.getElementById('rerunMsg');
+
+        // Need transcriptId — get it from the experiment
+        // Fetch it from /api/experiments/{id}/status is not enough, we need transcriptId
+        // We already have exp.transcriptId from the fact-sheet API response
+        const transcriptId = exp.transcriptId;
+        const modelId      = null; // not directly in response — fetch from models by name
+        
+        // Simpler: call a new DELETE+requeue endpoint, or just use the run endpoint
+        // We already have modelName and techniqueName — map to IDs via the API
+        btn.disabled = true;
+        btn.textContent = '⟳ Queuing...';
+        msg.style.display = 'none';
+
+        try {
+            // Single rerun endpoint — resets results and re-queues atomically
+            const res = await fetch(`${API}/experiments/${exp.experimentId}/rerun`, {
+                method: 'POST'
+            }).then(r => r.json());
+
+            showRerunMsg('Experiment queued. Results will update shortly.', true);
+            // Poll for completion then reload
+            setTimeout(() => window.location.reload(), 8000);
+        } catch(e) {
+            showRerunMsg('Error: ' + e.message, false);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '&#8635; Rerun Experiment';
+        }
+    }
+
+    function showRerunMsg(text, success) {
+        const msg = document.getElementById('rerunMsg');
+        msg.textContent = text;
+        msg.style.display = 'block';
+        msg.style.background = success ? 'rgba(34,197,94,.15)' : 'rgba(239,68,68,.15)';
+        msg.style.color = success ? '#22c55e' : '#ef4444';
+        msg.style.border = success ? '1px solid rgba(34,197,94,.3)' : '1px solid rgba(239,68,68,.3)';
+    }
+
+</script>
+</body>
+</html>

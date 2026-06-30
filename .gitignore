@@ -1,0 +1,9 @@
+target/
+.settings/
+.classpath
+.project
+audio/
+logs/
+.DS_Store
+Thumbs.db
+*.log

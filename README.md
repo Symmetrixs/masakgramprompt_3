@@ -43,6 +43,9 @@ project/
 
 transcription/
 └── *.txt                # 40 reel transcripts used in the experiment batch
+
+docs/
+└── images/               # Chart images embedded in this README's results summary
 ```
 
 > Audio files, Maven build output, and Eclipse workspace metadata are intentionally excluded from this repository (see `.gitignore`).
@@ -86,15 +89,21 @@ Every behaviour described below — including hallucinations, blank fields, and 
 | Failed | 8 | 1.0% | No JSON returned at all, even after 3 attempts |
 | Complete (weird nutrition) | 2 | 0.3% | Valid JSON, named ingredients, but all nutrition values are zero |
 
+![Overall outcome breakdown](docs/images/01_outcome_breakdown.png)
+
 ### 4. JSON Validity Rate by Model and Technique
 
 JSON validity — whether the model's response parsed as syntactically valid JSON — is the first-line success measure (Export Layer 3A). It does not by itself indicate that the content is accurate (see Section 5).
+
+![JSON validity rate by model and technique](docs/images/02_json_validity.png)
 
 Llama 3.2 3B Instruct and Qwen 2.5 3B Instruct were the most consistent across all four techniques (90–100%). MedGemma 4B and Phi-4-mini 3.8B Instruct were markedly less consistent, with Phi-4-mini's structured-output condition falling to 17.5% — the single weakest result in the dataset.
 
 ### 5. Hallucination Rate by Model and Technique
 
 Hallucination rate measures, for every ingredient a model extracted, whether that ingredient genuinely appears in the ground truth annotation for that transcript. An ingredient not found in ground truth is counted as hallucinated.
+
+![Hallucination rate by model and technique](docs/images/03_hallucination_rate.png)
 
 The result is unusually uniform: every one of the 20 model × technique conditions falls within an 11-percentage-point band (66.7%–78.0%), clustered tightly around the 71.2% overall average. This was specifically checked against the possibility of a measurement artefact (e.g. a language-matching gap between predicted and ground-truth ingredient names) — a manual trace of real prediction/ground-truth pairs for one transcript confirmed the comparison logic correctly identifies real hallucinations and correctly clears genuine matches, with no discrepancy found.
 
@@ -117,6 +126,8 @@ These experiments returned no parseable response whatsoever from the model after
 #### 6.2 NO DATA — invalid JSON, zero ingredients (n = 166)
 
 These experiments returned a response that failed to parse as valid JSON and produced zero ingredient records. Unlike the Failed category, some response text was returned; it simply could not be parsed into usable structure.
+
+![NO DATA outcomes by model and technique](docs/images/04_no_data_breakdown.png)
 
 This category is heavily concentrated in two models: Phi-4-mini 3.8B Instruct (67 of 166, 40%) and MedGemma 4B (59 of 166, 36%) account for over three-quarters of all NO DATA outcomes. Phi-4-mini's structured-output condition alone contributes 33 — the single largest concentration in the dataset, consistent with its 17.5% JSON validity rate in Section 4.
 
